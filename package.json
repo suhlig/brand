@@ -1,0 +1,16 @@
+{
+  "name": "plex-stack-owl-brand-assets",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Steffen Uhlig — 01 Plex Stack owl maker's mark: editable master assets, fonts and build scripts.",
+  "scripts": {
+    "build:logo": "node scripts/logos-plex.js",
+    "build:stickers": "node scripts/sticker30.js"
+  },
+  "dependencies": {
+    "opentype.js": "^2.0.2",
+    "pdfkit": "^0.21.0",
+    "sharp": "^0.35.6",
+    "svg-to-pdfkit": "^0.1.8"
+  }
+}
