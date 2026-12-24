@@ -127,7 +127,7 @@ Sehr geehrte Damen und Herren,
 ...
 ```
 
-Compile from the repository root so the relative logo path stays inside the project:
+Build via `make briefkopf` (PDF → `generated/`, preview → `previews/briefkopf-din-a4.png`), or compile by hand from the repository root so the relative logo path stays inside the project:
 
 ```bash
 typst compile --root . templates/briefkopf-beispiel.typ briefkopf.pdf
@@ -139,10 +139,10 @@ The sample `templates/briefkopf-beispiel.typ` is a two-page letter so the contin
 
 ## Rebuild / edit
 
-Requirements: Node 22+, internet for `npm install` only.
+Requirements: Node 22+, internet for `npm install` only; typst and ImageMagick for the letterhead.
 
 ```bash
-npm install
+make                     # everything: logo family, stickers, letterhead PDF + preview
 npm run build:logo       # → generated/  (10 directions, text+icon, overview sheets)
 npm run build:stickers   # → generated/  (30/40 mm sticker SVG + PDF)
 ```
