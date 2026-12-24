@@ -91,21 +91,20 @@ druck.de and converted to CMYK automatically; neutral black prints cleanly.
 
 `templates/briefkopf.typ` is the chosen DIN 5008 Form B letterhead (**Werkstatt**): icon seal plus typeset IBM Plex Sans wordmark in the header, a reduced continuation header on pages 2 and later, and a footer on every page with Adresse, Werkstatt, Kontakt and a page number that only appears when the document has more than one page. The sender data, including the workshop address at Hindenburgstr. 20, 71149 Bondorf, lives in `default-sender` and can be overridden per letter.
 
-All dimensions are tokens in `metrics`, `type-scale`, `tracking` and `spacing` at the top of the file. A 5 mm module (`unit`) is used for all constructive gaps (margins, header, footer). Positions are derived from the tokens:
+All dimensions are tokens in `metrics`, `type-scale`, `tracking` and `spacing` at the top of the file. Constructive gaps follow a 5 mm grid; the address field uses the DIN 5008 Form B measurements. Key positions:
 
-| Element | Formula | Value |
-|---|---|---|
-| Content width | `page.width - margin.left - margin.right` | 165 mm |
-| Header rule | `header.zone - header.rule-clearance` | 43.5 mm |
-| Lockup top | `header-rule-y - header.lockup-rule-gap - header.icon` | 18.5 mm |
-| Wordmark x | `margin.left + header.icon + header.icon-gutter` | 50 mm |
-| Wordmark gap | `0.45 * type-scale.name` | 9.9 pt |
-| Continuation header top | `margins.top - continuation.body-gap - continuation.rule-gap - continuation.icon` | 10 mm |
-| Continuation rule | `margins.top - continuation.body-gap` | 18 mm |
-| Footer rule | `page.height - margin.bottom + footer.body-gap` | 272 mm |
-| Footer content | `footer-rule-y + footer.rule-gap` | 282 mm |
+| Element | Position |
+|---|---|
+| Content width | 165 mm (margins 25/20 mm) |
+| Lockup top | 20 mm |
+| Header rule | 45 mm |
+| Address field | 50–95 mm (sender zone 17.7 mm, recipient zone 27.3 mm, 85 mm wide) |
+| Text start, page 1 | below the address field (95 mm + date gap) |
+| Continuation header | icon at 10.5 mm, rule at 20 mm, body from 25 mm |
+| Footer rule / content | 272 mm / 276 mm |
+| Folding marks | 105/210 mm, hole mark 148.5 mm |
 
-The header, continuation header and footer are placed absolutely in the page background, so their positions do not depend on Typst's header/footer box behaviour.
+The whole letter sheet (header, address field, continuation header, footer, folding marks) is placed absolutely in the page background (`page-chrome`), so positions do not depend on Typst's header/footer box behaviour. The text flow starts on page 1 below the address field and at the top margin from page 2 on.
 
 Use it from a letter:
 

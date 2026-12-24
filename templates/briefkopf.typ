@@ -2,19 +2,16 @@
 //
 // Variante „Werkstatt“: Icon-Siegel + gesetzte Wortmarke im Kopf,
 // reduzierter Folgeseitenkopf, Fußzeile mit Adresse / Werkstatt / Kontakt
-// und Seitenzahl (nur bei Dokumenten mit mehr als einer Seite).
+// und Seitenzahl (nur bei mehrseitigen Dokumenten).
 //
-// Alle Positionen leiten sich aus den Tokens unten ab. Die wichtigsten
-// Formeln:
+// Konstruktive Abstände stehen auf einem 5-mm-Raster; das Anschriftfeld
+// folgt DIN 5008 Form B (50–95 mm von der Blattoberkante, Rücksendezone
+// 17,7 mm, Anschriftzone 27,3 mm), Falzmarken bei 105/210 mm, Lochmarke
+// bei 148,5 mm.
 //
-//   Inhaltbreite        = Seitenbreite − Rand links − Rand rechts
-//   Kopf-Trennlinie     = Kopfzone − Abstand zur Adresszone
-//   Lockup-Oberkante    = Kopf-Trennlinie − Lockup-Regelabstand − Icon-Höhe
-//   Wortmarke-x         = Rand links + Icon-Höhe + Icon-Abstand
-//   Folgeseite-Regel-y  = Rand oben − Abstand Regel → Textkörper
-//   Folgeseite-Kopf-y   = Regel-y − Regelabstand − Icon-Höhe
-//   Fußzeile-Regel-y    = Seitenhöhe − Rand unten + Abstand Textkörper → Fußzeile
-//   Fußzeile-Inhalt-y   = Fußzeile-Regel-y + Abstand Regel → Fußzeileninhalt
+// Der gesamte Briefbogen liegt absolut positioniert im Seitenhintergrund
+// (page-chrome); der Textfluss beginnt auf Seite 1 unterhalb des
+// Anschriftfelds, ab Seite 2 am oberen Rand.
 
 // ---------------------------------------------------------------- Typografie
 #let typeface = (
@@ -25,110 +22,82 @@
 #let type-scale = (
   body: 11pt,
   name: 22pt,
-  craft: 6.6pt,
+  craft: 7pt,
   sender-line: 7pt,
-  recipient: 10pt,
-  continuation-name: 8.5pt,
-  continuation-craft: 5.6pt,
-  continuation-meta: 7.2pt,
-  footer-value: 7.2pt,
-  footer-label: 5.6pt,
+  recipient: 11pt,
+  continuation-name: 9.5pt,
+  continuation-meta: 8pt,
+  footer-value: 7.5pt,
+  footer-label: 6pt,
   page-number: 8pt,
 )
 
 #let tracking = (
   label: 0.12em,
-  wordmark: 0.18em,
-  continuation: 0.16em,
+  wordmark: 0.15em,
 )
 
-// ------------------------------------------------------------- Abstandslogik
-// spacing = Abstände zwischen Typo-Zeilenboxen (nicht optische Ink-Abstände).
+// Zeilenabstände zwischen Typo-Boxen (keine optischen Ink-Abstände)
 #let spacing = (
-  // Name (22 pt) → HOBBYTISCHLER: 45 % der Namensgröße = 9.9 pt.
-  wordmark: 0.45 * type-scale.name,
-  // Label (5.6 pt) → Wert (7.2 pt) in Fußzeile: 33 % der Wertgröße = 2.38 pt.
-  footer-label: 0.33 * type-scale.footer-value,
+  wordmark: 2.5mm,
+  footer-label: 1mm,
 )
 
 // ------------------------------------------------------------------ Geometrie
-// 5-mm-Modul für alle konstruktiven Abstände (Ränder, Kopf, Fußzeile).
-#let unit = 5mm
-
 #let metrics = (
   page: (
     width: 210mm,
     height: 297mm,
-    margin: (
-      left: 5 * unit,
-      right: 4 * unit,
-      top: 4 * unit,
-      bottom: 6 * unit,
-    ),
+    margin: (left: 25mm, right: 20mm, top: 25mm, bottom: 30mm),
   ),
   header: (
-    zone: 9 * unit,
-    rule-clearance: 1.5mm,
-    icon: 4 * unit,
-    icon-gutter: 1 * unit,
-    lockup-rule-gap: 1 * unit,
+    lockup-top: 20mm,
+    icon: 20mm,
+    icon-gutter: 5mm,
+    rule-y: 45mm,
   ),
   address: (
+    top: 50mm,
+    width: 85mm,
     sender-row: 17.7mm,
     recipient-row: 27.3mm,
     recipient-top: 1.5mm,
     sender-pad-bottom: 0.65em,
   ),
   body: (
-    start-gap: 12pt,
-    meta-gap: 0.65em,
-    subject-right-inset: 10%,
+    date-gap: 5mm,
+    subject-gap: 8mm,
+    text-gap: 5mm,
   ),
   continuation: (
-    icon: 7mm,
-    rule-gap: 1mm,
-    body-gap: 2mm,
-    column-gutter: 3mm,
+    icon: 6.5mm,
+    icon-top: 10.5mm,
+    icon-gutter: 3mm,
+    rule-y: 20mm,
   ),
   footer: (
-    body-gap: 1 * unit,
-    rule-gap: 2 * unit,
-    column-gutter: 1 * unit,
+    rule-gap: 5mm,
+    content-gap: 4mm,
+    column-gutter: 5mm,
   ),
   folding: (
-    inset: 5mm,
     mark1: 105mm,
     mark2: 210mm,
     hole: 148.5mm,
-    mark-length: 2.5mm,
-    hole-length: 4mm,
+    mark-length: 5mm,
+    hole-length: 7mm,
     stroke: 0.25pt,
-  ),
-  stroke: (
-    rule: 0.5pt,
   ),
 )
 
-#let page-width = metrics.page.width
-#let page-height = metrics.page.height
 #let margins = metrics.page.margin
+#let content-width = metrics.page.width - margins.left - margins.right
 
-#let content-width = page-width - margins.left - margins.right
-#let content-bottom = page-height - margins.bottom
+// Ende des DIN-Anschriftfelds (95 mm) = Textbeginn auf Seite 1
+#let address-bottom = metrics.address.top + metrics.address.sender-row + metrics.address.recipient-row
 
-// Erste Seite
-#let header-rule-y = metrics.header.zone - metrics.header.rule-clearance
-#let lockup-bottom = header-rule-y - metrics.header.lockup-rule-gap
-#let lockup-top = lockup-bottom - metrics.header.icon
-#let lockup-text-x = margins.left + metrics.header.icon + metrics.header.icon-gutter
-
-// Folgeseiten
-#let continuation-rule-y = margins.top - metrics.continuation.body-gap
-#let continuation-top = continuation-rule-y - metrics.continuation.rule-gap - metrics.continuation.icon
-
-// Fußzeile
-#let footer-rule-y = content-bottom + metrics.footer.body-gap
-#let footer-top = footer-rule-y + metrics.footer.rule-gap
+#let footer-rule-y = metrics.page.height - margins.bottom + metrics.footer.rule-gap
+#let footer-top = footer-rule-y + metrics.footer.content-gap
 
 // -------------------------------------------------------------------- Farben
 #let ink = rgb("#141414")
@@ -161,31 +130,63 @@
 )
 
 #let folding-marks = {
-  place(top + left, dx: metrics.folding.inset, dy: metrics.folding.mark1, line(length: metrics.folding.mark-length, stroke: metrics.folding.stroke + ink))
-  place(top + left, dx: metrics.folding.inset, dy: metrics.folding.mark2, line(length: metrics.folding.mark-length, stroke: metrics.folding.stroke + ink))
-  place(top + left, dx: metrics.folding.inset, dy: metrics.folding.hole, line(length: metrics.folding.hole-length, stroke: metrics.folding.stroke + ink))
+  place(top + left, dy: metrics.folding.mark1, line(length: metrics.folding.mark-length, stroke: metrics.folding.stroke + ink))
+  place(top + left, dy: metrics.folding.mark2, line(length: metrics.folding.mark-length, stroke: metrics.folding.stroke + ink))
+  place(top + left, dy: metrics.folding.hole, line(length: metrics.folding.hole-length, stroke: metrics.folding.stroke + ink))
 }
 
-#let rule(y) = place(
-  top + left,
-  dx: margins.left,
-  dy: y,
-  block(width: content-width, height: metrics.stroke.rule, fill: forest, inset: 0pt),
-)
+#let rule(y) = place(top + left, dx: margins.left, dy: y,
+  line(length: content-width, stroke: 0.5pt + forest))
 
 #let first-header(sender) = {
-  block(width: page-width, height: metrics.header.zone, {
-    place(top + left, dx: margins.left, dy: lockup-top, image(logo-icon, height: metrics.header.icon))
+  place(top + left, dx: margins.left, dy: metrics.header.lockup-top,
+    image(logo-icon, height: metrics.header.icon))
 
-    place(top + left, dx: lockup-text-x, dy: lockup-top, block(height: metrics.header.icon, align(horizon, {
+  place(top + left,
+    dx: margins.left + metrics.header.icon + metrics.header.icon-gutter,
+    dy: metrics.header.lockup-top,
+    block(height: metrics.header.icon, align(horizon,
       stack(dir: ttb, spacing: spacing.wordmark,
         text(size: type-scale.name, weight: "semibold", fill: ink)[#sender.name],
         eyebrow(size: type-scale.craft, tracking: tracking.wordmark)[#upper(sender.craft)],
-      )
-    })))
+      ))))
 
-    rule(header-rule-y)
-  })
+  rule(metrics.header.rule-y)
+}
+
+#let sender-line(sender) = {
+  set text(size: type-scale.sender-line)
+  underline(offset: 2pt)[#sender.name, #sender.street, #sender.city]
+}
+
+#let address-field(sender, recipient) = place(
+  top + left,
+  dx: margins.left,
+  dy: metrics.address.top,
+  block(width: metrics.address.width,
+    grid(
+      columns: 100%,
+      rows: (metrics.address.sender-row, metrics.address.recipient-row),
+      align(bottom + left, pad(bottom: metrics.address.sender-pad-bottom, sender-line(sender))),
+      pad(top: metrics.address.recipient-top, {
+        set text(size: type-scale.recipient)
+        recipient
+      }),
+    )),
+)
+
+#let continuation-header(sender) = {
+  place(top + left, dx: margins.left, dy: metrics.continuation.icon-top,
+    block(width: content-width,
+      grid(
+        columns: (auto, 1fr, auto),
+        column-gutter: metrics.continuation.icon-gutter,
+        align: (left + horizon, left + horizon, right + horizon),
+        image(logo-icon, height: metrics.continuation.icon),
+        text(size: type-scale.continuation-name, weight: "semibold", fill: ink)[#sender.name],
+        text(size: type-scale.continuation-meta, fill: ink)[Werkstatt: #sender.workshop · #sender.workshop-city],
+      )))
+  rule(metrics.continuation.rule-y)
 }
 
 #let footer-block(title, values) = {
@@ -194,67 +195,39 @@
   stack(dir: ttb, spacing: spacing.footer-label, eyebrow(title), values.join(linebreak()))
 }
 
-#let page-decoration(sender) = context {
-  let p = here().page()
+#let footer-content(sender) = context {
   let total = counter(page).final().first()
+  place(top + left, dx: margins.left, dy: footer-top,
+    block(width: content-width,
+      grid(
+        columns: (1fr, 1fr, 1fr, auto),
+        column-gutter: metrics.footer.column-gutter,
+        align: (left + top, left + top, left + top, right + top),
+        footer-block("ADRESSE", ([#sender.street], [#sender.city])),
+        footer-block("WERKSTATT", ([#sender.workshop], [#sender.workshop-city])),
+        footer-block("KONTAKT", (link(sender.phone-href)[#sender.phone], link(sender.email-href)[#sender.email])),
+        if total > 1 {
+          footer-block("SEITE", (
+            text(font: typeface.mono, size: type-scale.page-number, weight: "medium", fill: forest)[#here().page() / #total],
+          ))
+        } else { none },
+      )))
+}
 
+#let page-chrome(sender, recipient) = context {
   folding-marks
 
-  if p > 1 {
-    place(top + left, dx: margins.left, dy: continuation-top, block(width: content-width, {
-      grid(
-        columns: (auto, 1fr, auto),
-        column-gutter: metrics.continuation.column-gutter,
-        align: (left + horizon, left + horizon, right + horizon),
-        image(logo-icon, height: metrics.continuation.icon),
-        {
-          set text(size: type-scale.continuation-name)
-          strong(sender.name) + "  " + eyebrow(size: type-scale.continuation-craft, tracking: tracking.continuation)[#upper(sender.craft)]
-        },
-        {
-          set text(size: type-scale.continuation-meta)
-          [Werkstatt: #sender.workshop · #sender.workshop-city]
-        },
-      )
-    }))
-    rule(continuation-rule-y)
+  if here().page() == 1 {
+    first-header(sender)
+    if recipient != none {
+      address-field(sender, recipient)
+    }
+  } else {
+    continuation-header(sender)
   }
 
-  place(top + left, dx: margins.left, dy: footer-top, block(width: content-width, {
-    grid(
-      columns: (1fr, 1fr, 1fr, auto),
-      column-gutter: metrics.footer.column-gutter,
-      align: (left + top, left + top, left + top, right + top),
-      footer-block("ADRESSE", ([#sender.street], [#sender.city])),
-      footer-block("WERKSTATT", ([#sender.workshop], [#sender.workshop-city])),
-      footer-block("KONTAKT", (link(sender.phone-href)[#sender.phone], link(sender.email-href)[#sender.email])),
-      if total > 1 {
-        align(right, stack(dir: ttb, spacing: spacing.footer-label,
-          eyebrow("SEITE"),
-          text(font: typeface.mono, size: type-scale.page-number, weight: "medium", fill: forest)[#p / #total],
-        ))
-      } else { none },
-    )
-  }))
-
+  footer-content(sender)
   rule(footer-rule-y)
-}
-
-#let sender-line(sender) = {
-  set text(size: type-scale.sender-line)
-  underline(offset: 2pt)[#sender.name, #sender.street, #sender.city]
-}
-
-#let address-field(sender, recipient) = {
-  grid(
-    columns: 100%,
-    rows: (metrics.address.sender-row, metrics.address.recipient-row),
-    align(bottom + left, pad(bottom: metrics.address.sender-pad-bottom, sender-line(sender))),
-    pad(top: metrics.address.recipient-top, {
-      set text(size: type-scale.recipient)
-      recipient
-    }),
-  )
 }
 
 // ------------------------------------------------------------------- Briefkopf
@@ -268,30 +241,24 @@
   set page(
     paper: "a4",
     margin: margins,
-    background: page-decoration(sender),
+    background: page-chrome(sender, recipient),
   )
 
   set document(title: subject, author: sender.name)
   set text(font: typeface.sans, size: type-scale.body, fill: ink, hyphenate: false)
 
-  // Kopf- und Adresszone liegen in DIN-5008-Form-B oberhalb des Textflusses.
-  pad(top: -margins.top, left: -margins.left, right: -margins.right, {
-    first-header(sender)
-    pad(left: margins.left, right: margins.right, address-field(sender, recipient))
-  })
-
-  v(metrics.body.start-gap)
+  v(address-bottom - margins.top)
 
   if date != none {
+    v(metrics.body.date-gap)
     align(right, date)
-    v(metrics.body.meta-gap)
   }
 
   if subject != none {
-    pad(right: metrics.body.subject-right-inset, strong(subject))
-    v(metrics.body.meta-gap)
+    v(metrics.body.subject-gap)
+    strong(subject)
   }
 
-  set par(justify: false)
+  v(metrics.body.text-gap)
   body
 }
