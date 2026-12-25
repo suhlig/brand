@@ -65,6 +65,7 @@
     sender-pad-bottom: 0.65em,
   ),
   body: (
+    header-gap: 5mm,
     date-gap: 5mm,
     subject-gap: 8mm,
     text-gap: 5mm,
@@ -244,10 +245,20 @@
     background: page-chrome(sender, recipient),
   )
 
-  set document(title: subject, author: sender.name)
+  set document(author: sender.name)
+  if subject != none {
+    set document(title: subject)
+  }
   set text(font: typeface.sans, size: type-scale.body, fill: ink, hyphenate: false)
 
-  v(address-bottom - margins.top)
+  // Mit Anschriftfeld beginnt der Text unter dem DIN-Adressfeld; ohne
+  // Anschriftfeld (z. B. für Werkstatt- und Kundendokumente) direkt unter
+  // der Kopflinie.
+  if recipient != none {
+    v(address-bottom - margins.top)
+  } else {
+    v(metrics.header.rule-y + metrics.body.header-gap - margins.top)
+  }
 
   if date != none {
     v(metrics.body.date-gap)
@@ -259,6 +270,8 @@
     strong(subject)
   }
 
-  v(metrics.body.text-gap)
+  if date != none or subject != none {
+    v(metrics.body.text-gap)
+  }
   body
 }

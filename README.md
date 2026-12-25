@@ -89,7 +89,7 @@ druck.de and converted to CMYK automatically; neutral black prints cleanly.
 
 ## Letterhead (DIN A4)
 
-`templates/briefkopf.typ` is the chosen DIN 5008 Form B letterhead (**Werkstatt**): icon seal plus typeset IBM Plex Sans wordmark in the header, a reduced continuation header on pages 2 and later, and a footer on every page with Adresse, Werkstatt, Kontakt and a page number that only appears when the document has more than one page. The sender data, including the workshop address at Hindenburgstr. 20, 71149 Bondorf, lives in `default-sender` and can be overridden per letter.
+`templates/briefkopf.typ` is the chosen DIN 5008 Form B letterhead (**Werkstatt**): icon seal plus typeset IBM Plex Sans wordmark in the header, a reduced continuation header on pages 2 and later, and a footer on every page with Adresse, Werkstatt, Kontakt and a page number that only appears when the document has more than one page. The sender data, including the workshop address at Hindenburgstr. 20, 71149 Bondorf, lives in `default-sender` and can be overridden per letter. Without a `recipient` the address field is omitted and the content starts directly below the header rule, so the same template also serves as the shared letterhead for workshop and customer documents.
 
 All dimensions are tokens in `metrics`, `type-scale`, `tracking` and `spacing` at the top of the file. Constructive gaps follow a 5 mm grid; the address field uses the DIN 5008 Form B measurements. Key positions:
 
@@ -134,6 +134,10 @@ typst compile --root . templates/briefkopf-beispiel.typ briefkopf.pdf
 ```
 
 The sample `templates/briefkopf-beispiel.typ` is a two-page letter so the continuation header and page numbering are visible. The rendered preview is `previews/briefkopf-din-a4.png`.
+
+## Releases and use as a dependency
+
+Releases are git tags `vX.Y.Z` on `main`. Consumers pin a release by version and fetch the tagged tree at build time instead of copying the template; the Hackbrettständer repository does this with `BRAND_VERSION` in its `Makefile` and imports `templates/briefkopf.typ` from the fetched tree. Bump the tag when changing the template or its assets, then bump the pinned version in the consuming repository.
 
 ---
 
