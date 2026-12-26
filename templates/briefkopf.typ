@@ -107,7 +107,7 @@
 #let ink = rgb("#141414")
 #let forest = rgb("#143B32")
 
-// --------------------------------------------------------------------- Daten
+// ------------------------------------------------------------------- Daten
 #let logo-icon = "../assets/logo/01-plex-stack-icon.svg"
 
 #let default-sender = (
@@ -117,6 +117,20 @@
   city: "71149 Bondorf",
   workshop: "Hindenburgstr. 20",
   workshop-city: "71149 Bondorf",
+  phone: "+49 7457 948100",
+  phone-href: "tel:+497457948100",
+  email: "steffen@familie-uhlig.net",
+  email-href: "mailto:steffen@familie-uhlig.net",
+)
+
+// Generische Variante ohne Handwerk und Werkstatt: Kopf ohne Craft-Zeile,
+// Folgekopf ohne Werkstattzeile, Fußzeile ohne Werkstattspalte. Der Briefkopf
+// leitet das ganze Seitenchrom aus dem Sender ab — was fehlt, wird nicht
+// gesetzt.
+#let privat-sender = (
+  name: "Steffen Uhlig",
+  street: "Reutiner Weg 3",
+  city: "71149 Bondorf",
   phone: "+49 7457 948100",
   phone-href: "tel:+497457948100",
   email: "steffen@familie-uhlig.net",
@@ -142,6 +156,14 @@
 #let rule(y) = place(top + left, dx: margins.left, dy: y,
   line(length: content-width, stroke: 0.5pt + forest))
 
+#let wordmark(sender) = {
+  let lines = (text(size: type-scale.name, weight: "semibold", fill: ink, tracking: tracking.name)[#sender.name],)
+  if sender.at("craft", default: none) != none {
+    lines.push(eyebrow(size: type-scale.craft, tracking: tracking.craft)[#upper(sender.craft)])
+  }
+  block(height: metrics.header.icon, align(horizon, stack(dir: ttb, spacing: spacing.wordmark, ..lines)))
+}
+
 #let first-header(sender) = {
   place(top + left, dx: margins.left, dy: metrics.header.lockup-top,
     image(logo-icon, height: metrics.header.icon))
@@ -149,11 +171,7 @@
   place(top + left,
     dx: margins.left + metrics.header.icon + metrics.header.icon-gutter,
     dy: metrics.header.lockup-top,
-    block(height: metrics.header.icon, align(horizon,
-      stack(dir: ttb, spacing: spacing.wordmark,
-        text(size: type-scale.name, weight: "semibold", fill: ink, tracking: tracking.name)[#sender.name],
-        eyebrow(size: type-scale.craft, tracking: tracking.craft)[#upper(sender.craft)],
-      ))))
+    wordmark(sender))
 
   rule(metrics.header.rule-y)
 }
@@ -188,7 +206,9 @@
         align: (left + horizon, left + horizon, right + horizon),
         image(logo-icon, height: metrics.continuation.icon),
         text(size: type-scale.continuation-name, weight: "semibold", fill: ink)[#sender.name],
-        text(size: type-scale.continuation-meta, fill: ink)[Werkstatt: #sender.workshop, #sender.workshop-city],
+        if sender.at("workshop", default: none) != none {
+          text(size: type-scale.continuation-meta, fill: ink)[Werkstatt: #sender.workshop, #sender.workshop-city]
+        },
       )))
   rule(metrics.continuation.rule-y)
 }
@@ -201,20 +221,25 @@
 
 #let footer-content(sender) = context {
   let total = counter(page).final().first()
+  let numbered = total > 1
+  // Spalten aus dem Sender ableiten: Werkstatt nur mit Werkstattangaben,
+  // Seitenzahl nur bei mehrseitigen Dokumenten.
+  let blocks = (
+    footer-block("ADRESSE", ([#sender.street], [#sender.city])),
+    if sender.at("workshop", default: none) != none { footer-block("WERKSTATT", ([#sender.workshop], [#sender.workshop-city])) },
+    footer-block("KONTAKT", (link(sender.phone-href)[#sender.phone], link(sender.email-href)[#sender.email])),
+  ).filter(child => child != none)
+  let aligns = (left + top,) * blocks.len() + if numbered { (right + top,) }
   place(top + left, dx: margins.left, dy: footer-top,
     block(width: content-width,
       grid(
-        columns: (1fr, 1fr, 1fr, auto),
+        columns: (1fr,) * blocks.len() + if numbered { (auto,) },
         column-gutter: metrics.footer.column-gutter,
-        align: (left + top, left + top, left + top, right + top),
-        footer-block("ADRESSE", ([#sender.street], [#sender.city])),
-        footer-block("WERKSTATT", ([#sender.workshop], [#sender.workshop-city])),
-        footer-block("KONTAKT", (link(sender.phone-href)[#sender.phone], link(sender.email-href)[#sender.email])),
-        if total > 1 {
-          footer-block("SEITE", (
-            text(font: typeface.mono, size: type-scale.page-number, weight: "medium", fill: forest)[#here().page() / #total],
-          ))
-        } else { none },
+        align: aligns,
+        ..blocks,
+        ..if numbered { (footer-block("SEITE", (
+          text(font: typeface.mono, size: type-scale.page-number, weight: "medium", fill: forest)[#here().page() / #total],
+        )),) }
       )))
 }
 

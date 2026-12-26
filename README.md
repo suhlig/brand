@@ -108,6 +108,8 @@ All dimensions are tokens in `metrics`, `type-scale`, `tracking` and `spacing` a
 
 The whole letter sheet (header, address field, continuation header, footer, folding marks) is placed absolutely in the page background (`page-chrome`), so positions do not depend on Typst's header/footer box behaviour. The text flow starts on page 1 below the address field and at the top margin from page 2 on.
 
+The chrome derives from the sender dictionary: with `craft` the header shows the tracked craft line under the name, without it the lockup is seal plus name alone; with `workshop` and `workshop-city` the continuation header carries the workshop line and the footer shows the Werkstatt column, without them those elements are omitted. `privat-sender` in `templates/briefkopf.typ` is the generic variant (name, address, contact only); the sample `templates/briefkopf-privat-beispiel.typ` shows it on a two-page private letter, built via `make briefkopf-privat` (preview `previews/briefkopf-privat.png`).
+
 Use it from a letter:
 
 ```typ

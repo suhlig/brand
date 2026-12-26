@@ -19,9 +19,13 @@ BRIEF_INPUTS  := templates/briefkopf.typ templates/briefkopf-beispiel.typ assets
 BRIEF_PDF     := $(GENERATED)/briefkopf-beispiel.pdf
 BRIEF_PREVIEW := previews/briefkopf-din-a4.png
 
-.PHONY: all logo stickers briefkopf clean
+PRIVAT_INPUTS  := templates/briefkopf.typ templates/briefkopf-privat-beispiel.typ assets/logo/01-plex-stack-icon.svg
+PRIVAT_PDF     := $(GENERATED)/briefkopf-privat-beispiel.pdf
+PRIVAT_PREVIEW := previews/briefkopf-privat.png
 
-all: logo stickers briefkopf
+.PHONY: all logo stickers briefkopf briefkopf-privat clean
+
+all: logo stickers briefkopf briefkopf-privat
 
 # ------------------------------------------------------------- Abhängigkeiten
 node_modules: package.json
@@ -55,6 +59,18 @@ $(BRIEF_PREVIEW): $(BRIEF_INPUTS) | $(GENERATED)
 	$(MAGICK) $(GENERATED)/briefkopf-montage.png -resize 1568x $@
 
 briefkopf: $(BRIEF_PDF) $(BRIEF_PREVIEW)
+
+# Generische Variante (privat-sender): Kopf ohne Craft-Zeile, Fußzeile ohne
+# Werkstattspalte. Vorschau über alle Seiten des Beispiels.
+$(PRIVAT_PDF): $(PRIVAT_INPUTS) | $(GENERATED)
+	$(TYPST) compile --root . templates/briefkopf-privat-beispiel.typ $@
+
+$(PRIVAT_PREVIEW): $(PRIVAT_INPUTS) | $(GENERATED)
+	$(TYPST) compile --root . templates/briefkopf-privat-beispiel.typ $(GENERATED)/briefkopf-privat-{p}.png --ppi 150
+	$(MAGICK) montage $(GENERATED)/briefkopf-privat-?.png -tile 2x1 -geometry +24+24 -background "#e8e4dc" $(GENERATED)/briefkopf-privat-montage.png
+	$(MAGICK) $(GENERATED)/briefkopf-privat-montage.png -resize 1568x $@
+
+briefkopf-privat: $(PRIVAT_PDF) $(PRIVAT_PREVIEW)
 
 clean:
 	rm -rf $(GENERATED)
