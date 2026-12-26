@@ -34,7 +34,10 @@
 
 #let tracking = (
   label: 0.12em,
-  wordmark: 0.15em,
+  // Versal-Craft-Zeile unter der Wortmarke
+  craft: 0.15em,
+  // Laufweite der gesetzten Wortmarke, passend zum umrissenen Logo
+  name: -0.008em,
 )
 
 // Zeilenabstände zwischen Typo-Boxen (keine optischen Ink-Abstände)
@@ -148,8 +151,8 @@
     dy: metrics.header.lockup-top,
     block(height: metrics.header.icon, align(horizon,
       stack(dir: ttb, spacing: spacing.wordmark,
-        text(size: type-scale.name, weight: "semibold", fill: ink)[#sender.name],
-        eyebrow(size: type-scale.craft, tracking: tracking.wordmark)[#upper(sender.craft)],
+        text(size: type-scale.name, weight: "semibold", fill: ink, tracking: tracking.name)[#sender.name],
+        eyebrow(size: type-scale.craft, tracking: tracking.craft)[#upper(sender.craft)],
       ))))
 
   rule(metrics.header.rule-y)
@@ -185,7 +188,7 @@
         align: (left + horizon, left + horizon, right + horizon),
         image(logo-icon, height: metrics.continuation.icon),
         text(size: type-scale.continuation-name, weight: "semibold", fill: ink)[#sender.name],
-        text(size: type-scale.continuation-meta, fill: ink)[Werkstatt: #sender.workshop · #sender.workshop-city],
+        text(size: type-scale.continuation-meta, fill: ink)[Werkstatt: #sender.workshop, #sender.workshop-city],
       )))
   rule(metrics.continuation.rule-y)
 }
@@ -237,6 +240,7 @@
   date: none,
   subject: none,
   sender: default-sender,
+  lang: "de",
   body,
 ) = {
   set page(
@@ -249,7 +253,10 @@
   if subject != none {
     set document(title: subject)
   }
-  set text(font: typeface.sans, size: type-scale.body, fill: ink, hyphenate: false)
+  // Silbentrennung nach der Sprache des Briefs (Standard Deutsch); ohne
+  // gesetzte Sprache würden englische Trennmuster deutsche Wörter falsch
+  // trennen, deshalb setzte der Header früher hyphenate: false.
+  set text(font: typeface.sans, size: type-scale.body, fill: ink, lang: lang)
 
   // Mit Anschriftfeld beginnt der Text unter dem DIN-Adressfeld; ohne
   // Anschriftfeld (z. B. für Werkstatt- und Kundendokumente) direkt unter

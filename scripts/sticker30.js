@@ -44,9 +44,12 @@ function textLine(font, text, size, trackingEm, cx, baseline, color) {
   return { svg: `<path fill="${color}" d="${d}"/>`, width: x };
 }
 
-// Compact typographic variants in the 600-unit logo space
+// Layouts in the 600-unit logo space. „nameonly“ ist die gewählte
+// 30-mm-Variante; auf 40 mm erreicht derselbe Entwurf die von druck.de
+// geforderte Mindestschriftgröße (≥ 3,6 mm ≙ 10 pt), auf 30 mm nicht
+// (≈ 2,9 mm) — dort gilt der Vermerk im README (Proof-Check, 40 mm bevorzugen).
 const LOGOS = {
-  nameonly30(color) {
+  nameonly(color) {
     return [
       ring(281, 7, color),
       owl(300, 104, 300, color),
@@ -105,7 +108,8 @@ function svgToPdf(svg, pdfPath) {
 
 (async () => {
   const jobs = [
-    { logoKind: 'nameonly30', cutMm: 30, scale: 0.95, file: '30mm-nameonly' },
+    { logoKind: 'nameonly', cutMm: 30, scale: 0.95, file: '30mm-nameonly' },
+    { logoKind: 'nameonly', cutMm: 40, scale: 0.95, file: '40mm-nameonly' },
     { logoKind: 'compact', cutMm: 30, scale: 0.95, file: '30mm-compact' },
     { logoKind: 'compact', cutMm: 40, scale: 0.95, file: '40mm-compact' },
   ];

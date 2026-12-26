@@ -26,6 +26,7 @@ These are the source of truth. The numbered PNG previews and the other
 variations are reference material only.
 
 Included but optional:
+- `assets/logo/logo-rund-30mm.svg` — an exact-30-mm view of the domed sticker (same art as the print files, cropped to the cut circle). Reference only: it has no bleed page and is not a print file. Order stickers with the files from `assets/stickers/`.
 - `assets/logo/01-plex-stack-text-reversed.svg` — white version for dark/photos.
 - `assets/logo/01-plex-stack-text-engrave.svg` — heavier ring/rule for small engraving.
 - `assets/logo/01-plex-stack-plaque-engraving.svg` — layout for Ø45–50 mm plaques.
@@ -67,13 +68,12 @@ druck.de and converted to CMYK automatically; neutral black prints cleanly.
   - 30 mm sticker → **36 mm** square page, 30 mm cut circle centred.
   - 40 mm sticker → **46 mm** page.
 - Logo ring sits **1.65 mm** inside the cut (95 % logo scale), full colour to the page edge.
-- Current 30 mm name-only files use ~8 pt type; druck.de's 3D-sticker data sheet
-  recommends ≥10 pt / 3.6 mm, ≥0.3 mm strokes and a 3 mm safety margin.
-  The file prints, but is outside that recommendation — use their paid proof
-  check for the first run. 30 mm compact files are smaller still; the 40 mm
-  version is the safer compromise.
+- Type size by file (druck.de's 3D-sticker data sheet asks for ≥ 10 pt / 3.6 mm type, ≥ 0.3 mm strokes and a 3 mm safety margin between type and cut edge):
+  - `40mm-nameonly` — name ≈ 3.8 mm (≈ 10.8 pt), type ≈ 3.9 mm from the cut. Meets every recommendation; the **default for type-critical use**.
+  - `30mm-nameonly` — name ≈ 2.9 mm (≈ 8 pt). Prints, but is outside the type recommendation: measured against the mark, a ≥ 3.6 mm name would either push the type inside the 3 mm edge margin or shrink the owl by ~15 % and leave sub-millimetre gaps. Use druck.de's paid proof check for a first 30 mm run.
+  - `30mm-compact` / `40mm-compact` — two-line layout, the smallest type of all (30 mm: ≈ 7 pt name, ≈ 5 pt subtitle); the 40 mm compact is the milder compromise, its subtitle stays small by design. Choose `nameonly` when the name must read.
 - Keep the delivered PDF at its native 36 mm/46 mm page size; do not rescale.
-  Order note: "Rundstanzung 30 mm mittig, 3 mm Beschnitt".
+  Order note: "Rundstanzung 30 mm mittig, 3 mm Beschnitt" (40 mm: "Rundstanzung 40 mm mittig, 3 mm Beschnitt").
 
 **Brass plaque**
 - Engrave `01-plex-stack-plaque-engraving.svg`; map the 600-unit artboard to the
@@ -89,7 +89,9 @@ druck.de and converted to CMYK automatically; neutral black prints cleanly.
 
 ## Letterhead (DIN A4)
 
-`templates/briefkopf.typ` is the chosen DIN 5008 Form B letterhead (**Werkstatt**): icon seal plus typeset IBM Plex Sans wordmark in the header, a reduced continuation header on pages 2 and later, and a footer on every page with Adresse, Werkstatt, Kontakt and a page number that only appears when the document has more than one page. The sender data, including the workshop address at Hindenburgstr. 20, 71149 Bondorf, lives in `default-sender` and can be overridden per letter. Without a `recipient` the address field is omitted and the content starts directly below the header rule, so the same template also serves as the shared letterhead for workshop and customer documents.
+The letterhead uses the kit's two brand colours as its palette: ink `#141414` for text (the sticker black) and forest `#143B32` for rules, the craft line and the footer eyebrows.
+
+`templates/briefkopf.typ` is the chosen DIN 5008 Form B letterhead (**Werkstatt**): icon seal plus typeset IBM Plex Sans wordmark in the header, a reduced continuation header on pages 2 and later, and a footer on every page with Adresse, Werkstatt, Kontakt and a page number that only appears when the document has more than one page. The sender data, including the workshop address at Hindenburgstr. 20, 71149 Bondorf, lives in `default-sender` and can be overridden per letter. The template sets the text language itself (`lang: "de"` default, overridable per letter), so German hyphenation applies to the body; without a `recipient` the address field is omitted and the content starts directly below the header rule, so the same template also serves as the shared letterhead for workshop and customer documents.
 
 All dimensions are tokens in `metrics`, `type-scale`, `tracking` and `spacing` at the top of the file. Constructive gaps follow a 5 mm grid; the address field uses the DIN 5008 Form B measurements. Key positions:
 
