@@ -269,7 +269,9 @@
 
   if date != none {
     v(metrics.body.date-gap)
-    align(right, date)
+    // DIN 5008: nullgefülltes Datum; Zeichenketten und Content bleiben,
+    // wie sie übergeben wurden.
+    align(right, if type(date) == datetime { date.display("[day].[month].[year]") } else { date })
   }
 
   if subject != none {

@@ -9,7 +9,7 @@
     Wilhelmstraße 34\
     71034 Böblingen
   ],
-  date: "23.07.2026",
+  date: datetime(year: 2026, month: 7, day: 23),
   subject: "Nachtrag Steuerdokumente 2025",
 )
 

@@ -32,7 +32,7 @@ Included but optional:
 - `assets/logo/01-plex-stack-plaque-engraving.svg` — layout for Ø45–50 mm plaques.
 - `assets/logo/01-plex-stack-brandstempel.svg` — simplified art for a branding iron (no fine subtitle).
 - `assets/stickers/01-plex-stack-sticker-{black,forest}.svg` — square 600×600 colour art for 50 mm stickers.
-- `assets/variations/` — alternates 02–10 (in case the lockup is revisited).
+- Alternates 02–10 of the lockup lived in `assets/variations/` until v1.1.0; they are reference material and live in the git tags if the lockup is ever revisited.
 
 ---
 
@@ -121,13 +121,15 @@ Use it from a letter:
     Straße\
     PLZ Ort
   ],
-  date: "23.7.2026",
+  date: datetime(year: 2026, month: 7, day: 23),
   subject: "Betreff",
 )
 
 Sehr geehrte Damen und Herren,
 ...
 ```
+
+The date can be a `datetime` (rendered as the DIN 5008 zero-padded form) or a string/content, which is used as given.
 
 Build via `make briefkopf` (PDF → `generated/`, preview → `previews/briefkopf-din-a4.png`), or compile by hand from the repository root so the relative logo path stays inside the project:
 
@@ -173,7 +175,6 @@ source/          original photo + traced owl vector
 fonts/           IBM Plex Sans/Mono WOFF (400/500/600) + OFL licence
 assets/logo/     primary lockup, icon, reversed, engrave, plaque, brandstempel
 assets/stickers/ colour sticker art + 30/40 mm SVG/PDF print files
-assets/variations/ alternates 02–10 (SVG)
 previews/        mockups & contact sheets (simulations, not print files)
 scripts/         generators for logo family and sticker print files
 templates/       DIN A4 letterhead template + example (Typst)
