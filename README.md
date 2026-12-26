@@ -70,7 +70,7 @@ druck.de and converted to CMYK automatically; neutral black prints cleanly.
 - Logo ring sits **1.65 mm** inside the cut (95 % logo scale), full colour to the page edge.
 - Type size by file (druck.de's 3D-sticker data sheet asks for ≥ 10 pt / 3.6 mm type, ≥ 0.3 mm strokes and a 3 mm safety margin between type and cut edge):
   - `40mm-nameonly` — name ≈ 3.8 mm (≈ 10.8 pt), type ≈ 3.9 mm from the cut. Meets every recommendation; the **default for type-critical use**.
-  - `30mm-nameonly` — name ≈ 2.9 mm (≈ 8 pt). Prints, but is outside the type recommendation: measured against the mark, a ≥ 3.6 mm name would either push the type inside the 3 mm edge margin or shrink the owl by ~15 % and leave sub-millimetre gaps. Use druck.de's paid proof check for a first 30 mm run.
+  - `30mm-nameonly` — name ≈ 2.9 mm (≈ 8 pt). Prints, but is outside the type recommendation: measured against the mark, a ≥ 3.6 mm name would either push the type inside the 3 mm edge margin or shrink the owl by ~15 % and leave sub-millimetre gaps. First 30 mm run ordered 2026-12-26 with druck.de's paid proof check; the approved proof is `docs/sticker-proof-30mm.pdf`.
   - `30mm-compact` / `40mm-compact` — two-line layout, the smallest type of all (30 mm: ≈ 7 pt name, ≈ 5 pt subtitle); the 40 mm compact is the milder compromise, its subtitle stays small by design. Choose `nameonly` when the name must read.
 - Keep the delivered PDF at its native 36 mm/46 mm page size; do not rescale.
   Order note: "Rundstanzung 30 mm mittig, 3 mm Beschnitt" (40 mm: "Rundstanzung 40 mm mittig, 3 mm Beschnitt").
@@ -177,6 +177,7 @@ source/          original photo + traced owl vector
 fonts/           IBM Plex Sans/Mono WOFF (400/500/600) + OFL licence
 assets/logo/     primary lockup, icon, reversed, engrave, plaque, brandstempel
 assets/stickers/ colour sticker art + 30/40 mm SVG/PDF print files
+docs/            vendor proofs and order documents
 previews/        mockups & contact sheets (simulations, not print files)
 scripts/         generators for logo family and sticker print files
 templates/       DIN A4 letterhead template + example (Typst)
